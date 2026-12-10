@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Bài 1 — Hệ thống quản lý và kiểm tra chất lượng thuốc: Hoạt động tương tác</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --smoke:#1F3B5C;
+  --smoke-deep:#15324A;
+  --smoke-mid:#2E7D9E;
+  --smoke-pale:#E3EEF3;
+  --smoke-mist:#F2F7FA;
+  --blood:#C0392B;
+  --blood-soft:#FBEAE8;
+  --ink:#1C2B38;
+  --ink-soft:#45606F;
+  --line:#BFD2DD;
+  --card:#FFFFFF;
+  --ok:#2E7D32;
+  --ok-soft:#E6F4E8;
+  --warn:#8A6D1B;
+  --chip:#FFFFFF;
+  --pool:#EDF4F8;
+  --shadow:0 1px 3px rgba(31,59,92,.14),0 4px 14px rgba(31,59,92,.08);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --smoke:#9DBFD4;
+    --smoke-deep:#0E2233;
+    --smoke-mid:#6FA8BC;
+    --smoke-pale:#17303F;
+    --smoke-mist:#122530;
+    --blood:#E88A7D;
+    --blood-soft:#3A211D;
+    --ink:#E7EEF2;
+    --ink-soft:#A9BCC7;
+    --line:#33505F;
+    --card:#182A38;
+    --ok:#7CC79B;
+    --ok-soft:#173528;
+    --warn:#E0BC6A;
+    --chip:#1E3345;
+    --pool:#132430;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:
+    linear-gradient(180deg,var(--smoke-pale) 0,var(--smoke-mist) 340px,var(--smoke-mist) 100%);
+  line-height:1.55;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- Header ---------- */
+header{position:relative;overflow:hidden;background:linear-gradient(160deg,#15324A 0%,#1F3B5C 62%,#2E7D9E 100%);color:#F2F6F8}
+@media (prefers-color-scheme: dark){header{background:linear-gradient(160deg,#0B1823 0%,#12283A 62%,#1B3A4D 100%)}}
+header .wrap{padding-top:26px;padding-bottom:20px;position:relative;z-index:2}
+header h1{font-size:clamp(22px,5.4vw,32px);line-height:1.25;margin:0 0 6px;font-weight:700;letter-spacing:.1px}
+header .quote{margin:0;font-size:15.5px;color:#C9D9E2;font-style:italic}
+header .meta{margin:10px 0 0;font-size:13px;color:#9FB8C7}
+.smoke-art{position:absolute;inset:0;z-index:1;pointer-events:none}
+.smoke-art svg{width:100%;height:100%;display:block}
+.hero-icons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero-fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#DCE8EF}
+.hero-fig svg{flex:none}
+
+/* ---------- Activity shell ---------- */
+section.activity{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-top:22px;padding:20px 18px 22px}
+section.activity>h2{margin:0;font-size:20px;line-height:1.3;color:var(--smoke);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.activity>h2 .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--smoke);color:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+@media (prefers-color-scheme: dark){section.activity>h2 .tag{background:#33556E;color:#EAF2F7}}
+.de-bai{border-left:4px solid var(--smoke-mid);background:var(--pool);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin:14px 0 18px}
+.de-bai .db-label{font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--smoke);margin:0 0 4px}
+.de-bai p{margin:0;font-size:15px}
+.lo-line{font-size:13px;color:var(--ink-soft);margin:-8px 0 14px}
+.act-status{font-size:14px;font-weight:700;color:var(--smoke);margin-top:14px}
+.all-done{display:none;margin-top:22px;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15.5px;text-align:center}
+.all-done.show{display:block}
+
+/* ---------- Chips & zones ---------- */
+.score-line{font-weight:700;font-size:15px;color:var(--smoke);background:var(--smoke-pale);border-radius:var(--radius);padding:9px 13px;margin:0 0 14px;display:inline-block}
+.pool{border:1.5px dashed var(--smoke-mid);border-radius:var(--radius);background:var(--pool);padding:12px;min-height:60px}
+.pool-label{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  appearance:none;border:1.5px solid var(--smoke-mid);background:var(--chip);color:var(--ink);
+  border-radius:999px;padding:10px 14px;font-size:14px;line-height:1.35;cursor:grab;text-align:left;
+  min-height:44px;max-width:100%;box-shadow:0 1px 2px rgba(31,59,92,.12);
+}
+.chip:active{cursor:grabbing}
+.chip.selected{border-color:var(--smoke);background:var(--smoke-pale);outline:2px solid var(--smoke);outline-offset:1px;font-weight:600}
+.chip.locked{border-color:var(--ok);background:var(--ok-soft);color:var(--ink);cursor:default;font-weight:600}
+.chip.wrong{border-color:var(--blood);background:var(--blood-soft)}
+.zones{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.zones{grid-template-columns:1fr 1fr}}
+.zones.zones-single{grid-template-columns:1fr}
+.zone{border:1.5px solid var(--line);border-radius:var(--radius);padding:12px;min-height:96px;background:var(--card)}
+.zone.dragover{border-color:var(--smoke);background:var(--smoke-pale)}
+.zone h4{margin:0 0 8px;font-size:15px;color:var(--smoke);display:flex;align-items:center;gap:8px}
+.zone.def h4{font-size:14px;font-weight:600;line-height:1.45}
+.zone h4 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.zone .chips{min-height:44px}
+.zone-empty{font-size:13px;color:var(--ink-soft);font-style:italic;margin:2px 0}
+
+/* ---------- Buttons & feedback ---------- */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{
+  appearance:none;border-radius:var(--radius);border:1.5px solid var(--smoke);
+  background:var(--smoke);color:#fff;font-size:15px;font-weight:600;padding:11px 20px;min-height:44px;cursor:pointer;
+}
+@media (prefers-color-scheme: dark){.btn{background:#33556E;border-color:#33556E;color:#F0F6FA}}
+.btn.secondary{background:transparent;color:var(--smoke)}
+@media (prefers-color-scheme: dark){.btn.secondary{color:var(--smoke);background:transparent}}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
+.feedback{border-radius:var(--radius);padding:12px 14px;margin-top:14px;font-size:14.5px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.feedback.bad{background:var(--blood-soft);border:1.5px solid var(--blood)}
+.feedback p{margin:0}
+.feedback p+p{margin-top:6px}
+.feedback ul{margin:8px 0 0;padding-left:20px}
+.feedback li+li{margin-top:4px}
+.hint-box{border:1.5px solid var(--smoke);background:var(--smoke-pale);border-radius:var(--radius);padding:12px 14px;margin-top:10px;font-size:14.5px}
+.hint-box p{margin:0 0 6px}
+.hint-box ul{margin:0;padding-left:20px}
+.hint-box li+li{margin-top:4px}
+.retry-reminder{border:1.5px solid var(--warn);background:var(--smoke-pale);border-radius:var(--radius);padding:12px 14px;margin-top:10px;font-size:14.5px;font-weight:600}
+.retry-reminder p{margin:0}
+
+/* ---------- HĐ3 cases ---------- */
+.case{border:1.5px solid var(--line);border-radius:12px;padding:16px 14px;margin-top:18px}
+.case>h3{margin:0 0 8px;font-size:17px;color:var(--smoke)}
+.decision{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.decision:first-of-type{border-top:none;padding-top:4px;margin-top:6px}
+.decision h4{margin:0 0 6px;font-size:15.5px}
+.decision .q{margin:0 0 10px;font-size:14.5px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  appearance:none;text-align:left;border:1.5px solid var(--smoke-mid);background:var(--chip);color:var(--ink);
+  border-radius:var(--radius);padding:11px 13px;font-size:14.5px;line-height:1.45;cursor:pointer;min-height:44px;width:100%;
+}
+.opt .letter{font-weight:700;color:var(--smoke);margin-right:6px}
+.opt.wrong{border-color:var(--blood);background:var(--blood-soft)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft);font-weight:600;cursor:default}
+.opt.selected{border-color:var(--smoke);background:var(--smoke-pale);outline:2px solid var(--smoke);outline-offset:1px;font-weight:600}
+.attempts{font-size:13px;color:var(--ink-soft);margin-top:8px;display:none}
+.attempts.show{display:block}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct:disabled{opacity:1}
+.hint{display:none;margin-top:10px;font-size:13.5px;color:var(--warn);background:transparent;border-left:3px solid var(--warn);padding:6px 10px}
+.hint.show{display:block}
+.answer-box{display:none;margin-top:12px;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:var(--radius);padding:12px 14px;font-size:14.5px}
+.answer-box.show{display:block}
+.answer-box .ab-label{font-weight:700;color:var(--ok);margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.answer-box p{margin:0}
+.lock-note{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--smoke-pale);border:1.5px dashed var(--smoke-mid);color:var(--ink-soft);font-size:14px}
+section.activity.locked{opacity:.6}
+section.activity.locked>*:not(.lock-note){pointer-events:none}
+section.activity.locked .lock-note{display:block}
+.case-status{font-size:14px;font-weight:700;color:var(--smoke);margin-top:12px}
+@media(max-width:400px){
+  section.activity{padding:16px 12px 18px}
+  .chip{font-size:13.5px;padding:9px 12px}
+  .opt{font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="smoke-art" aria-hidden="true">
+    <svg viewBox="0 0 880 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="blu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2E7D9E" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#2E7D9E" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M-20 0 C150 60 260 20 420 55 C580 90 700 30 900 70 L900 0 Z" fill="url(#blu)"/>
+      <path d="M-20 30 C180 95 330 45 520 85 C660 112 780 70 900 100 L900 0 L-20 0 Z" fill="url(#blu)" opacity=".55"/>
+      <!-- lọ thuốc -->
+      <g opacity=".9">
+        <rect x="636" y="58" width="52" height="96" rx="10" fill="#DCE8EF"/>
+        <rect x="646" y="44" width="32" height="18" rx="4" fill="#2E7D9E"/>
+        <rect x="642" y="86" width="40" height="44" rx="4" fill="#FFFFFF"/>
+        <path d="M662 92v32M646 108h32" stroke="#C0392B" stroke-width="5" stroke-linecap="round"/>
+        <rect x="642" y="136" width="40" height="6" fill="#2E7D9E"/>
+      </g>
+      <!-- con dấu kiểm nghiệm -->
+      <g opacity=".92">
+        <circle cx="776" cy="100" r="40" fill="none" stroke="#7CC79B" stroke-width="3"/>
+        <circle cx="776" cy="100" r="31" fill="none" stroke="#7CC79B" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <path d="M760 100l11 11 22-24" fill="none" stroke="#7CC79B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="776" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#BFE3C6" font-family="Segoe UI, Arial, sans-serif">ĐẠT</text>
+      </g>
+      <!-- viên thuốc -->
+      <g opacity=".8">
+        <rect x="852" y="86" width="34" height="16" rx="8" fill="#E88A7D" transform="rotate(24 869 94)"/>
+        <circle cx="852" cy="132" r="11" fill="#DCE8EF"/>
+        <circle cx="852" cy="132" r="11" fill="none" stroke="#2E7D9E" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap">
+    <h1>Bài 1 — Hệ thống quản lý và kiểm tra chất lượng thuốc: Hoạt động tương tác</h1>
+    <p class="quote">“Biết thuốc nào đạt chất lượng — và ai là người kết luận điều đó.”</p>
+    <p class="meta">Kiểm nghiệm thuốc (DK1024) · Bài 1: Hệ thống quản lý và kiểm tra chất lượng thuốc của Việt Nam</p>
+    <div class="hero-icons" aria-hidden="true">
+      <span class="hero-fig">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DCE8EF" stroke-width="1.6"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 7h6v3l-1 2v8a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 10 20v-8l-1-2z"/><path d="M12 11v5" stroke-linecap="round"/></svg>
+        Lọ thuốc và nhãn thuốc
+      </span>
+      <span class="hero-fig">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DCE8EF" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.4 2.4L15.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Con dấu kiểm nghiệm đạt chuẩn
+      </span>
+      <span class="hero-fig">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DCE8EF" stroke-width="1.6"><rect x="2" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="18" y="9" width="4" height="6" rx="1"/><path d="M6 12h4M14 12h4" stroke-linecap="round"/></svg>
+        Hệ thống quản lý chất lượng
+      </span>
+      <span class="hero-fig">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DCE8EF" stroke-width="1.6"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9" stroke-linecap="round"/></svg>
+        Phòng kiểm nghiệm thuốc
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HĐ1 ================= -->
+  <section class="activity" id="hd1" aria-labelledby="hd1-title">
+    <h2><span class="tag">Hoạt động 1</span><span id="hd1-title">Nối thuật ngữ với định nghĩa</span></h2>
+    <div class="de-bai">
+      <p class="db-label">Đề bài</p>
+      <p>Hãy nối mỗi thuật ngữ với đúng định nghĩa của nó.</p>
+    </div>
+    <p class="lo-line">LO1 · khoảng 10 phút. Kéo–thả thẻ vào ngăn trên máy tính, hoặc chạm vào thẻ rồi chạm vào ngăn trên điện thoại. Mỗi thuật ngữ chỉ ghép đúng một định nghĩa. Chấm một lần khi bấm “Kiểm tra”.</p>
+    <p class="score-line" id="hd1-score" aria-live="polite">Đã đúng 0/10</p>
+    <div class="pool" id="pool-hd1" aria-label="Ngân hàng thẻ thuật ngữ">
+      <p class="pool-label">Ngân hàng thẻ</p>
+      <div class="chips" id="chips-hd1"></div>
+    </div>
+    <div class="zones zones-single" id="zones-hd1"></div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="check-hd1">Kiểm tra</button>
+      <button type="button" class="btn secondary" id="reset-hd1" disabled>Làm lại</button>
+    </div>
+    <div class="feedback" id="fb-hd1" role="status"></div>
+    <div class="feedback" id="key-hd1" role="status"></div>
+    <p class="act-status" id="st-hd1">Trạng thái: Chưa hoàn thành</p>
+  </section>
+
+  <!-- ================= HĐ2 ================= -->
+  <section class="activity locked" id="hd2" aria-labelledby="hd2-title">
+    <h2><span class="tag">Hoạt động 2</span><span id="hd2-title">Xếp trường hợp vào loại chất lượng</span></h2>
+    <p class="lock-note">Hoạt động này mở sau khi bạn hoàn thành HĐ1 (nối đúng 10/10 cặp).</p>
+    <div class="de-bai">
+      <p class="db-label">Đề bài</p>
+      <p>Hãy xếp mỗi trường hợp dưới đây vào đúng loại: thuốc giả, dược liệu giả, thuốc không đạt tiêu chuẩn chất lượng hay thuốc không đảm bảo chất lượng.</p>
+    </div>
+    <p class="lo-line">LO3 · khoảng 12 phút. Kéo–thả mỗi trường hợp vào đúng loại (4 ngăn) trên máy tính, hoặc chạm vào thẻ rồi chạm vào ngăn trên điện thoại. Chấm một lần khi bấm “Kiểm tra”.</p>
+    <p class="score-line" id="hd2-score" aria-live="polite">Đã đúng 0/12</p>
+    <div class="pool" id="pool-hd2" aria-label="Ngân hàng thẻ trường hợp">
+      <p class="pool-label">Ngân hàng thẻ</p>
+      <div class="chips" id="chips-hd2"></div>
+    </div>
+    <div class="zones" id="zones-hd2"></div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="check-hd2">Kiểm tra</button>
+      <button type="button" class="btn secondary" id="reset-hd2" disabled>Làm lại</button>
+    </div>
+    <div class="feedback" id="fb-hd2" role="status"></div>
+    <div class="feedback" id="key-hd2" role="status"></div>
+    <p class="act-status" id="st-hd2">Trạng thái: Chưa hoàn thành</p>
+  </section>
+
+  <!-- ================= HĐ3 ================= -->
+  <section class="activity locked" id="hd3" aria-labelledby="hd3-title">
+    <h2><span class="tag">Hoạt động 3</span><span id="hd3-title">Cơ quan quản lý chất lượng thuốc và cơ sở kiểm nghiệm thuốc</span></h2>
+    <p class="lock-note">Hoạt động này mở sau khi bạn hoàn thành HĐ2 (xếp đúng 12/12 trường hợp).</p>
+    <div class="de-bai">
+      <p class="db-label">Đề bài</p>
+      <p>Hãy chọn cơ quan hoặc cơ sở phù hợp cho mỗi tình huống dưới đây.</p>
+    </div>
+    <p class="lo-line">LO4, LO6, LO7 · khoảng 12 phút. Chọn một phương án cho mỗi tình huống rồi bấm “Kiểm tra quyết định”. Mỗi tình huống chỉ được thử 2 lần: chọn sai lần 1 sẽ hiện gợi ý để chọn lại; chọn sai lần 2 sẽ hiện đáp án mẫu và tình huống đó bị khóa, không được tính điểm. Khi chọn đúng, đáp án mẫu hiện ra để đối chiếu. Các tình huống đều là giả định.</p>
+    <p class="score-line" id="hd3-score" aria-live="polite">Đã đúng 0/4 tình huống</p>
+    <div id="cases"></div>
+    <p class="act-status" id="st-hd3">Trạng thái: Chưa hoàn thành</p>
+  </section>
+
+  <div class="all-done" id="all-done" role="status">Đã hoàn thành cả ba hoạt động tương tác của Bài 1.</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* Gợi ý ôn tập sau lần chấm đầu (không hiện đáp án mẫu) */
+var REMINDER_TT = "Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành hoạt động này, vì vậy hãy tập trung làm bài.";
+function hintBoxHTML(hints){
+  if(!hints||!hints.length)return "";
+  var items=hints.map(function(h){return "<li>"+h+"</li>";}).join("");
+  return '<div class="hint-box"><p><strong>Gợi ý ôn tập</strong></p><ul>'+items+'</ul></div>';
+}
+function reminderHTML(){
+  return '<div class="retry-reminder"><p>'+REMINDER_TT+'</p></div>';
+}
+
+/* ================= HĐ1 + HĐ2: kéo–thả ================= */
+var ZONE_COLORS={t1:"#1F3B5C",t2:"#2E7D9E",t3:"#2E7D32",t4:"#5B7A8C",t5:"#1F3B5C",t6:"#2E7D9E",t7:"#2E7D32",t8:"#5B7A8C",t9:"#1F3B5C",t10:"#2E7D9E",gia:"#C0392B",dlgia:"#7D5BA6",kdat:"#2E7D9E",kdbcl:"#B7791F"};
+var ROUNDS={
+  hd1:{
+    zones:[
+      {id:"t1",label:"Chế phẩm có chứa dược chất hoặc dược liệu dùng cho người nhằm mục đích phòng bệnh, chẩn đoán bệnh, chữa bệnh, điều trị bệnh, giảm nhẹ bệnh, điều chỉnh chức năng sinh lý cơ thể người."},
+      {id:"t2",label:"Chất hoặc hỗn hợp các chất dùng để sản xuất thuốc, có tác dụng dược lý hoặc có tác dụng trực tiếp trong phòng bệnh, chẩn đoán bệnh, chữa bệnh, điều trị bệnh, giảm nhẹ bệnh, điều chỉnh chức năng sinh lý cơ thể người."},
+      {id:"t3",label:"Nguyên liệu làm thuốc có nguồn gốc từ thực vật, động vật, khoáng vật, nấm và đạt tiêu chuẩn làm thuốc."},
+      {id:"t4",label:"Thuốc có chứa dược chất đã được xác định thành phần, công thức, độ tinh khiết và đạt tiêu chuẩn làm thuốc."},
+      {id:"t5",label:"Thuốc có thành phần từ dược liệu và có tác dụng dựa trên bằng chứng khoa học, trừ thuốc cổ truyền."},
+      {id:"t6",label:"Thuốc có thành phần từ một hoặc nhiều dược liệu được phối ngũ theo lý luận của y học cổ truyền hoặc theo kinh nghiệm dân gian và được chế biến, bào chế theo phương pháp y học cổ truyền."},
+      {id:"t7",label:"Dược liệu được sơ chế, chế biến theo lý luận của y học cổ truyền hoặc theo kinh nghiệm dân gian để sản xuất, bào chế thuốc cổ truyền."},
+      {id:"t8",label:"Thuốc được sản xuất bằng công nghệ hoặc quá trình sinh học từ chất hoặc hỗn hợp các chất cao phân tử có nguồn gốc sinh học."},
+      {id:"t9",label:"Thuốc chứa kháng nguyên tạo cho cơ thể khả năng đáp ứng miễn dịch được dùng với mục đích phòng bệnh, chữa bệnh."},
+      {id:"t10",label:"Thuốc có cùng dược chất, hàm lượng, dạng bào chế với biệt dược gốc và thường được sử dụng thay thế biệt dược gốc."}
+    ],
+    chips:[
+      {id:"t1",zone:"t1",text:"Thuốc"},
+      {id:"t2",zone:"t2",text:"Dược chất"},
+      {id:"t3",zone:"t3",text:"Dược liệu"},
+      {id:"t4",zone:"t4",text:"Thuốc hóa dược"},
+      {id:"t5",zone:"t5",text:"Thuốc dược liệu"},
+      {id:"t6",zone:"t6",text:"Thuốc cổ truyền"},
+      {id:"t7",zone:"t7",text:"Vị thuốc cổ truyền"},
+      {id:"t8",zone:"t8",text:"Sinh phẩm"},
+      {id:"t9",zone:"t9",text:"Vắc xin"},
+      {id:"t10",zone:"t10",text:"Thuốc generic"}
+    ],
+    goodText:"Đúng 10/10. Cặp dễ nhầm nhất là thuốc hóa dược với thuốc dược liệu, và thuốc dược liệu với thuốc cổ truyền — phân biệt bằng thành phần và bằng chứng khoa học.",
+    hint:"Xem lại phần định nghĩa thuốc và các thuật ngữ liên quan tới thuốc trong bài giảng — chú ý phân biệt thuốc hóa dược với thuốc dược liệu, và thuốc dược liệu với thuốc cổ truyền.",
+    total:10,
+    unit:"cặp"
+  },
+  hd2:{
+    zones:[
+      {id:"gia",label:"Thuốc giả"},
+      {id:"dlgia",label:"Dược liệu giả"},
+      {id:"kdat",label:"Thuốc không đạt tiêu chuẩn chất lượng"},
+      {id:"kdbcl",label:"Thuốc không đảm bảo chất lượng"}
+    ],
+    chips:[
+      {id:"c1",zone:"gia",text:"Viên nén không có dược chất."},
+      {id:"c2",zone:"gia",text:"Nhãn ghi một dược chất nhưng trong thuốc lại có dược chất khác."},
+      {id:"c3",zone:"gia",text:"Thuốc được dán nhãn nhằm mạo danh nhà sản xuất."},
+      {id:"c4",zone:"dlgia",text:"Dược liệu không đúng loài ghi trên nhãn."},
+      {id:"c5",zone:"dlgia",text:"Dược liệu bị cố ý trộn lẫn với thành phần không phải là dược liệu ghi trên nhãn."},
+      {id:"c6",zone:"dlgia",text:"Dược liệu bị cố ý chiết xuất hoạt chất."},
+      {id:"c7",zone:"kdat",text:"Hàm lượng dược chất chỉ đạt 80% hàm lượng đã đăng ký."},
+      {id:"c8",zone:"kdat",text:"Hàm lượng dược chất giảm trong quá trình bảo quản, lưu thông phân phối nên không đạt tiêu chuẩn chất lượng đã đăng ký."},
+      {id:"c9",zone:"kdat",text:"Thuốc không đạt chỉ tiêu chất lượng trong tiêu chuẩn chất lượng đã đăng ký khi kiểm nghiệm tại phòng kiểm nghiệm."},
+      {id:"c10",zone:"kdbcl",text:"Thuốc đã hết hạn sử dụng."},
+      {id:"c11",zone:"kdbcl",text:"Thuốc không có số đăng ký."},
+      {id:"c12",zone:"kdbcl",text:"Thuốc có vật liệu bao bì và dạng đóng gói không đáp ứng yêu cầu bảo đảm chất lượng thuốc."}
+    ],
+    goodText:"Đúng 12/12. Điểm mấu chốt: trường hợp 8 là thuốc không đạt tiêu chuẩn chất lượng, không phải thuốc giả — vì sai lệch xảy ra trong quá trình bảo quản, lưu thông phân phối.",
+    hint:"Xem lại phần thuốc không đạt tiêu chuẩn chất lượng, thuốc giả, dược liệu giả và thuốc không đảm bảo chất lượng trong bài giảng — chú ý trường hợp thuốc không đạt tiêu chuẩn chất lượng trong quá trình bảo quản, lưu thông phân phối được trừ ra khỏi khái niệm thuốc giả.",
+    total:12,
+    unit:"trường hợp"
+  }
+};
+var hdState={hd1:{attempts:0,retryUsed:false,done:false},hd2:{attempts:0,retryUsed:false,done:false}};
+var hdCorrect={hd1:0,hd2:0};
+var hd2Unlocked=false,hd3Unlocked=false;
+var selectedChip=null;
+
+function updateScore(key){
+  $(""+key+"-score").textContent="Đã đúng "+hdCorrect[key]+"/"+ROUNDS[key].total;
+}
+function clearSelection(){
+  if(selectedChip){selectedChip.classList.remove("selected");selectedChip=null;}
+}
+function buildRound(key,keepAttempts){
+  var cfg=ROUNDS[key];
+  if(!keepAttempts){hdState[key]={attempts:0,retryUsed:false,done:false};}
+  $("reset-"+key).disabled=true;
+  hideKey(key);
+  var zonesEl=$("zones-"+key);zonesEl.innerHTML="";
+  cfg.zones.forEach(function(z){
+    var zone=document.createElement("div");
+    zone.className="zone"+(key==="hd1"?" def":"");zone.dataset.zone=z.id;zone.dataset.round=key;
+    zone.setAttribute("role","button");zone.tabIndex=0;
+    zone.setAttribute("aria-label","Đặt thẻ đã chọn vào ngăn "+z.label);
+    zone.innerHTML='<h4><span class="dot" style="background:'+ZONE_COLORS[z.id]+'"></span>'+z.label+'</h4><div class="chips"></div><p class="zone-empty">Chạm vào thẻ rồi chạm vào ngăn này, hoặc kéo–thả thẻ vào đây.</p>';
+    zonesEl.appendChild(zone);
+  });
+  var pool=$("chips-"+key);pool.innerHTML="";
+  shuffle(cfg.chips).forEach(function(c){
+    var chip=document.createElement("button");
+    chip.type="button";chip.className="chip";chip.id="chip-"+c.id;
+    chip.dataset.chip=c.id;chip.dataset.round=key;chip.draggable=true;
+    chip.textContent=c.text;
+    pool.appendChild(chip);
+  });
+  hdCorrect[key]=0;updateScore(key);
+  hideFeedback("fb-"+key);
+}
+function hideKey(key){var k=$("key-"+key);k.className="feedback";k.innerHTML="";}
+function showKey(key){
+  var cfg=ROUNDS[key];
+  var rows=cfg.chips.map(function(c){
+    var z="";cfg.zones.forEach(function(zz){if(zz.id===c.zone)z=zz.label;});
+    return "<li>\u201c"+c.text+"\u201d \u2192 "+z+"</li>";
+  }).join("");
+  var k=$("key-"+key);
+  k.className="feedback show good";
+  k.innerHTML="<p><strong>\u0110\u00e1p \u00e1n \u0111\u00fang:</strong></p><ul>"+rows+"</ul>";
+}
+function checkAllDone(){
+  if(hdState.hd1.done&&hdState.hd2.done&&hd3Done){
+    $("all-done").classList.add("show");
+  }
+}
+function unlockHd2(){
+  hd2Unlocked=true;
+  $("hd2").classList.remove("locked");
+}
+function unlockHd3(){
+  hd3Unlocked=true;
+  $("hd3").classList.remove("locked");
+}
+function placeChip(chip,container){
+  container.appendChild(chip);
+  chip.classList.remove("wrong");
+  refreshZoneHints(chip.dataset.round);
+}
+function refreshZoneHints(key){
+  var zones=document.querySelectorAll('#zones-'+key+' .zone');
+  zones.forEach(function(z){
+    var has=z.querySelector(".chip");
+    var empty=z.querySelector(".zone-empty");
+    if(empty)empty.style.display=has?"none":"block";
+  });
+}
+function hideFeedback(id){var f=$(id);f.className="feedback";f.innerHTML="";}
+function showFeedback(id,good,html){
+  var f=$(id);f.className="feedback show "+(good?"good":"bad");f.innerHTML=html;
+}
+
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("zone")){
+    e.preventDefault();
+    if(selectedChip&&selectedChip.dataset.round===e.target.dataset.round){
+      placeChip(selectedChip,e.target.querySelector(".chips"));
+      clearSelection();
+    }
+  }
+});
+document.addEventListener("click",function(e){
+  var chip=e.target.closest?e.target.closest(".chip"):null;
+  if(chip&&!chip.classList.contains("locked")){
+    if(selectedChip===chip){clearSelection();}
+    else{clearSelection();selectedChip=chip;chip.classList.add("selected");}
+    return;
+  }
+  var zone=e.target.closest?e.target.closest(".zone"):null;
+  if(zone&&selectedChip&&selectedChip.dataset.round===zone.dataset.round){
+    placeChip(selectedChip,zone.querySelector(".chips"));
+    clearSelection();
+    return;
+  }
+  var pool=e.target.closest?e.target.closest(".pool"):null;
+  if(pool&&selectedChip){
+    var key=selectedChip.dataset.round;
+    if(pool.id==="pool-"+key){placeChip(selectedChip,$("chips-"+key));clearSelection();}
+  }
+});
+document.addEventListener("dragstart",function(e){
+  var chip=e.target.closest?e.target.closest(".chip"):null;
+  if(chip&&!chip.classList.contains("locked")){
+    e.dataTransfer.setData("text/plain",chip.id);
+    e.dataTransfer.effectAllowed="move";
+  }
+});
+document.addEventListener("dragover",function(e){
+  var zone=e.target.closest?e.target.closest(".zone"):null;
+  var pool=e.target.closest?e.target.closest(".pool"):null;
+  if(zone||pool){e.preventDefault();if(zone)zone.classList.add("dragover");}
+});
+document.addEventListener("dragleave",function(e){
+  var zone=e.target.closest?e.target.closest(".zone"):null;
+  if(zone)zone.classList.remove("dragover");
+});
+document.addEventListener("drop",function(e){
+  var zone=e.target.closest?e.target.closest(".zone"):null;
+  var pool=e.target.closest?e.target.closest(".pool"):null;
+  if(!zone&&!pool)return;
+  e.preventDefault();
+  var id=e.dataTransfer.getData("text/plain");
+  var chip=$(id);
+  if(!chip||chip.classList.contains("locked"))return;
+  if(zone){
+    zone.classList.remove("dragover");
+    if(chip.dataset.round===zone.dataset.round)placeChip(chip,zone.querySelector(".chips"));
+  }else if(pool&&pool.id==="pool-"+chip.dataset.round){
+    placeChip(chip,$("chips-"+chip.dataset.round));
+  }
+  clearSelection();
+});
+
+function checkRound(key){
+  var st=hdState[key];
+  if(st.done)return;
+  if(key==="hd2"&&!hd2Unlocked)return;
+  var cfg=ROUNDS[key];
+  var anyPlaced=cfg.chips.some(function(c){var ch=$("chip-"+c.id);return ch&&ch.closest(".zone");});
+  if(!anyPlaced){
+    showFeedback("fb-"+key,false,"<p>Hãy đặt các thẻ vào ngăn trước khi kiểm tra.</p>");
+    return;
+  }
+  st.attempts++;
+  var correct=0;
+  cfg.chips.forEach(function(c){
+    var chip=$("chip-"+c.id);
+    if(!chip)return;
+    if(chip.classList.contains("locked")){correct++;return;}
+    var zoneEl=chip.closest(".zone");
+    if(c.zone&&zoneEl&&zoneEl.dataset.zone===c.zone){
+      chip.classList.add("locked");chip.classList.remove("wrong");chip.draggable=false;
+      correct++;
+    }else{
+      if(zoneEl)chip.classList.add("wrong");
+    }
+  });
+  hdCorrect[key]=correct;updateScore(key);
+  if(correct>=cfg.total){
+    st.done=true;
+    showFeedback("fb-"+key,true,"<p>"+cfg.goodText+"</p>");
+    hideKey(key);
+    $("st-"+key).textContent="Trạng thái: Đã hoàn thành";
+    $("reset-"+key).disabled=true;
+    if(key==="hd1")unlockHd2();
+    if(key==="hd2")unlockHd3();
+    checkAllDone();
+  }else if(st.attempts===1){
+    showFeedback("fb-"+key,false,"<p>Đúng "+correct+"/"+cfg.total+" "+cfg.unit+". Các thẻ đúng đã được khóa lại; các thẻ tô đỏ vẫn ở trong ngăn — bạn có thể kéo chúng sang ngăn khác, hoặc bấm “Làm lại” để xếp lại từ đầu (chỉ được làm lại 1 lần).</p>"+hintBoxHTML([cfg.hint])+reminderHTML());
+    $("reset-"+key).disabled=false;
+  }else{
+    showFeedback("fb-"+key,false,"<p>Lần chấm thứ hai vẫn chưa đúng hết (đúng "+correct+"/"+cfg.total+"). Đáp án đúng ở ngay dưới đây — hãy đọc kỹ để ôn lại.</p>");
+    showKey(key);
+    $("reset-"+key).disabled=true;
+  }
+  refreshZoneHints(key);
+}
+function retryRound(key){
+  var st=hdState[key];
+  if(st.done||st.attempts!==1||st.retryUsed)return;
+  st.retryUsed=true;
+  buildRound(key,true);
+  $("reset-"+key).disabled=true;
+}
+$("check-hd1").addEventListener("click",function(){checkRound("hd1");});
+$("check-hd2").addEventListener("click",function(){checkRound("hd2");});
+$("reset-hd1").addEventListener("click",function(){retryRound("hd1");});
+$("reset-hd2").addEventListener("click",function(){retryRound("hd2");});
+buildRound("hd1");buildRound("hd2");
+
+/* ================= HĐ3: chọn cơ quan / cơ sở theo tình huống ================= */
+var CASES=[
+  {
+    id:"case1",
+    title:"Tình huống 1",
+    decisions:[
+      {
+        title:"Tình huống 1 — Khiếu nại về kết luận chất lượng thuốc",
+        q:"Một cơ sở kinh doanh thuốc khiếu nại về kết luận chất lượng thuốc của cơ quan quản lý nhà nước về dược. Cơ quan nào chỉ định cơ sở kiểm nghiệm làm trọng tài?",
+        options:[
+          "Bộ Y tế.",
+          "Ủy ban nhân dân cấp tỉnh.",
+          "Cục Quản lý Dược.",
+          "Sở Y tế."
+        ],
+        correct:0,
+        hint:"Gợi ý: xem lại phần khiếu nại về kết luận chất lượng thuốc, phần Sở Y tế, phần cơ sở kiểm nghiệm thuốc của Nhà nước ở Trung ương và phần doanh nghiệp làm dịch vụ kiểm nghiệm thuốc trong bài giảng.",
+        answer:"Bộ Y tế chỉ định cơ sở kiểm nghiệm thuốc xác định kết quả kiểm nghiệm, với nguyên tắc cơ sở kiểm nghiệm đó không được là một trong các bên tranh chấp."
+      }
+    ]
+  },
+  {
+    id:"case2",
+    title:"Tình huống 2",
+    decisions:[
+      {
+        title:"Tình huống 2 — Kiểm tra, giám sát chất lượng thuốc trên địa bàn tỉnh",
+        q:"Một lô thuốc lưu hành trên địa bàn tỉnh cần được kiểm tra, giám sát chất lượng. Cơ sở kiểm nghiệm nào tham mưu cho Giám đốc Sở Y tế trong việc kiểm tra, giám sát và quản lý chất lượng thuốc trên địa bàn tỉnh?",
+        options:[
+          "Trung tâm kiểm nghiệm thuốc, mỹ phẩm, thực phẩm.",
+          "Viện kiểm nghiệm thuốc Trung ương.",
+          "Phòng kiểm nghiệm thuốc của cơ sở sản xuất thuốc.",
+          "Doanh nghiệp làm dịch vụ kiểm nghiệm thuốc."
+        ],
+        correct:0,
+        hint:"Gợi ý: xem lại phần khiếu nại về kết luận chất lượng thuốc, phần Sở Y tế, phần cơ sở kiểm nghiệm thuốc của Nhà nước ở Trung ương và phần doanh nghiệp làm dịch vụ kiểm nghiệm thuốc trong bài giảng.",
+        answer:"Trung tâm kiểm nghiệm thuốc, mỹ phẩm, thực phẩm có chức năng tham mưu Giám đốc Sở Y tế trong việc kiểm tra, giám sát và quản lý chất lượng các loại thuốc được sản xuất, tồn trữ, lưu hành và sử dụng trên địa bàn tỉnh."
+      }
+    ]
+  },
+  {
+    id:"case3",
+    title:"Tình huống 3",
+    decisions:[
+      {
+        title:"Tình huống 3 — Doanh nghiệp muốn làm dịch vụ kiểm nghiệm thuốc",
+        q:"Một doanh nghiệp kinh doanh thuốc muốn làm dịch vụ kiểm nghiệm thuốc. Điều kiện nào doanh nghiệp phải đáp ứng?",
+        options:[
+          "Phòng kiểm nghiệm của doanh nghiệp phải đạt tiêu chuẩn về thực hành tốt trong kiểm nghiệm thuốc và doanh nghiệp phải làm thủ tục bổ sung chức năng làm dịch vụ kiểm nghiệm thuốc trong Giấy chứng nhận đủ điều kiện kinh doanh thuốc.",
+          "Doanh nghiệp chỉ cần có Giấy chứng nhận đủ điều kiện kinh doanh thuốc là được làm dịch vụ kiểm nghiệm thuốc.",
+          "Doanh nghiệp chỉ cần có phòng kiểm nghiệm đạt tiêu chuẩn về thực hành tốt trong kiểm nghiệm thuốc là được làm dịch vụ kiểm nghiệm thuốc.",
+          "Doanh nghiệp chỉ cần được Sở Y tế cho phép bằng văn bản là được làm dịch vụ kiểm nghiệm thuốc."
+        ],
+        correct:0,
+        hint:"Gợi ý: xem lại phần khiếu nại về kết luận chất lượng thuốc, phần Sở Y tế, phần cơ sở kiểm nghiệm thuốc của Nhà nước ở Trung ương và phần doanh nghiệp làm dịch vụ kiểm nghiệm thuốc trong bài giảng.",
+        answer:"Doanh nghiệp làm dịch vụ kiểm nghiệm thuốc phải đạt tiêu chuẩn về thực hành tốt trong kiểm nghiệm thuốc; trường hợp phòng kiểm nghiệm của doanh nghiệp kinh doanh thuốc muốn làm dịch vụ kiểm nghiệm thuốc thì doanh nghiệp phải làm thủ tục bổ sung chức năng làm dịch vụ kiểm nghiệm thuốc trong Giấy chứng nhận đủ điều kiện kinh doanh thuốc."
+      }
+    ]
+  },
+  {
+    id:"case4",
+    title:"Tình huống 4",
+    decisions:[
+      {
+        title:"Tình huống 4 — Kết luận chất lượng thuốc trên phạm vi toàn quốc",
+        q:"Một lô thuốc lưu hành trên phạm vi toàn quốc cần có kết luận chất lượng thuốc. Cơ quan nào kết luận chất lượng thuốc trên phạm vi toàn quốc trên cơ sở kết quả kiểm nghiệm của các cơ sở kiểm nghiệm của Nhà nước về thuốc ở Trung ương?",
+        options:[
+          "Cục Quản lý Dược Việt Nam.",
+          "Sở Y tế.",
+          "Ủy ban nhân dân cấp tỉnh.",
+          "Phòng kiểm nghiệm thuốc của cơ sở sản xuất thuốc."
+        ],
+        correct:0,
+        hint:"Gợi ý: xem lại phần khiếu nại về kết luận chất lượng thuốc, phần Sở Y tế, phần cơ sở kiểm nghiệm thuốc của Nhà nước ở Trung ương và phần doanh nghiệp làm dịch vụ kiểm nghiệm thuốc trong bài giảng.",
+        answer:"Cục Quản lý Dược Việt Nam là cơ quan giúp Bộ trưởng Bộ Y tế kết luận chất lượng thuốc trên phạm vi toàn quốc trên cơ sở kết quả kiểm nghiệm chất lượng thuốc của các cơ sở kiểm nghiệm của Nhà nước về thuốc ở Trung ương."
+      }
+    ]
+  }
+];
+var caseDone={case1:0,case2:0,case3:0,case4:0};
+var hd3Total=0;
+var hd3Done=false;
+
+function renderCases(){
+  var wrap=$("cases");wrap.innerHTML="";
+  CASES.forEach(function(cs){
+    var div=document.createElement("div");div.className="case";div.id=cs.id;
+    var html="";
+    cs.decisions.forEach(function(d,di){
+      html+='<div class="decision" data-case="'+cs.id+'" data-dec="'+di+'">';
+      html+='<h4>'+d.title+'</h4><p class="q">'+d.q+'</p><div class="opts">';
+      d.options.forEach(function(opt,oi){
+        html+='<button type="button" class="opt" data-opt="'+oi+'"><span class="letter">'+"ABCD"[oi]+'.</span>'+opt+'</button>';
+      });
+      html+='</div>';
+      html+='<p class="hint" role="status"></p>';
+      html+='<div class="btn-row"><button type="button" class="btn" data-check-dec="'+cs.id+'-'+di+'" disabled>Kiểm tra quyết định</button></div>';
+      html+='<p class="attempts"></p>';
+      html+='<div class="answer-box"><p class="ab-label">Đáp án mẫu</p><p>'+d.answer+'</p></div>';
+      html+='</div>';
+    });
+    html+='<p class="case-status" id="status-'+cs.id+'" aria-live="polite">Đã đúng 0/1 quyết định</p>';
+    div.innerHTML=html;
+    wrap.appendChild(div);
+  });
+}
+renderCases();
+
+$("cases").addEventListener("click",function(e){
+  if(!hd3Unlocked)return;
+  var opt=e.target.closest?e.target.closest(".opt"):null;
+  if(opt&&!opt.disabled){
+    var decSel=opt.closest(".decision");
+    if(decSel.dataset.solved==="1")return;
+    decSel.querySelectorAll(".opt").forEach(function(o){o.classList.remove("selected");});
+    opt.classList.add("selected");
+    var checkBtn=decSel.querySelector("[data-check-dec]");
+    if(checkBtn)checkBtn.disabled=false;
+    return;
+  }
+  var check=e.target.closest?e.target.closest("[data-check-dec]"):null;
+  if(!check||check.disabled)return;
+  var dec=check.closest(".decision");
+  if(dec.dataset.solved==="1")return;
+  var sel=dec.querySelector(".opt.selected");
+  if(!sel)return;
+  var cid=dec.dataset.case,di=parseInt(dec.dataset.dec,10);
+  var cs=null;CASES.forEach(function(c){if(c.id===cid)cs=c;});
+  var d=cs.decisions[di];
+  var chosen=parseInt(sel.dataset.opt,10);
+  var attempts=parseInt(dec.dataset.attempts||"0",10)+1;
+  dec.dataset.attempts=String(attempts);
+  var attEl=dec.querySelector(".attempts");
+  attEl.textContent="Số lần thử quyết định này: "+attempts;
+  attEl.classList.add("show");
+  if(chosen===d.correct){
+    sel.classList.add("correct");sel.classList.remove("selected","wrong");
+    dec.querySelectorAll(".opt").forEach(function(o){o.disabled=true;});
+    dec.dataset.solved="1";
+    dec.querySelector(".answer-box").classList.add("show");
+    dec.querySelector(".hint").className="hint";
+    dec.querySelectorAll(".retry-reminder").forEach(function(r){r.remove();});
+    check.disabled=true;
+    caseDone[cid]++;
+    hd3Total++;
+    $("status-"+cid).textContent="Đã đúng "+caseDone[cid]+"/1 quyết định";
+    $("hd3-score").textContent="Đã đúng "+hd3Total+"/4 tình huống";
+    if(hd3Total>=4){
+      hd3Done=true;
+      $("st-hd3").textContent="Trạng thái: Đã hoàn thành";
+      checkAllDone();
+    }
+  }else{
+    sel.classList.add("wrong");sel.classList.remove("selected");sel.disabled=true;
+    if(attempts===1){
+      var hint=dec.querySelector(".hint");
+      hint.textContent=d.hint;hint.classList.add("show");
+      if(!dec.querySelector(".retry-reminder")){
+        var rem=document.createElement("div");
+        rem.className="retry-reminder";
+        rem.innerHTML="<p>"+REMINDER_TT+"</p>";
+        hint.parentNode.insertBefore(rem,hint.nextSibling);
+      }
+      check.disabled=true;
+    }else{
+      dec.querySelector(".answer-box").classList.add("show");
+      dec.querySelectorAll(".opt").forEach(function(o){
+        o.disabled=true;
+        if(parseInt(o.dataset.opt,10)===d.correct)o.classList.add("correct");
+      });
+      dec.dataset.solved="1";
+      dec.querySelector(".hint").className="hint";
+      dec.querySelectorAll(".retry-reminder").forEach(function(r){r.remove();});
+      check.disabled=true;
+    }
+  }
+});
+})();
+</script>
+</body>
+</html>
